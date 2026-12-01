@@ -1,0 +1,21 @@
+
+# Node.js
+node_modules/
+frontend/dist/
+frontend/.env
+
+# .NET
+**/bin/
+**/obj/
+**/appsettings.Development.json
+
+# User secrets
+**/secrets.json
+
+# IDE
+.vscode/
+.vs/
+
+# Environment files
+.env
+.env.*
