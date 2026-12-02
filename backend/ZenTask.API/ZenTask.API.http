@@ -1,6 +1,48 @@
-@ZenTask.API_HostAddress = http://localhost:5188
+@ZenTask.API_HostAddress = https://localhost:7052
+@token = paste-your-jwt-token-here
 
-GET {{ZenTask.API_HostAddress}}/weatherforecast/
+### Get all tasks
+GET {{ZenTask.API_HostAddress}}/tasks
 Accept: application/json
+Authorization: Bearer {{token}}
 
 ###
+
+### Get a task by ID
+GET {{ZenTask.API_HostAddress}}/tasks/1
+Accept: application/json
+Authorization: Bearer {{token}}
+
+###
+
+### Create a task
+POST {{ZenTask.API_HostAddress}}/tasks
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "title": "Prepare project update",
+  "description": "Collect this week's progress",
+  "status": "To Do",
+  "dueDate": "2026-12-10T17:00:00+05:30"
+}
+
+###
+
+### Update a task
+PUT {{ZenTask.API_HostAddress}}/tasks/1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "title": "Prepare project update",
+  "description": "Include the latest milestones",
+  "status": "In Progress",
+  "dueDate": "2026-12-11T17:00:00+05:30"
+}
+
+###
+
+### Delete a task
+DELETE {{ZenTask.API_HostAddress}}/tasks/1
+Authorization: Bearer {{token}}
