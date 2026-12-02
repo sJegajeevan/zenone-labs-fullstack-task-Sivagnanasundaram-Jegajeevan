@@ -61,24 +61,39 @@ export default function RegisterPage() {
 
   return (
     <AuthLayout>
-      <div className="auth-heading">
-        <p className="auth-kicker">Get started</p>
-        <h1>Create your account</h1>
-        <p>A few details and you’re ready to bring your work into focus.</p>
+      <div className="mb-7">
+        <p className="mb-2.5 text-xs font-bold uppercase tracking-[1.15px] text-[#5d5bd6]">
+          Get started
+        </p>
+        <h1 className="m-0 text-[clamp(30px,3vw,36px)] font-bold leading-[1.2] tracking-[-1.2px] text-[#17213d]">
+          Create your account
+        </h1>
+        <p className="mb-0 mt-2.5 text-sm leading-[1.65] text-[#68728b]">
+          A few details and you’re ready to bring your work into focus.
+        </p>
       </div>
 
       {apiError && (
-        <div className="form-error" role="alert">
+        <div
+          className="mb-[18px] flex items-start gap-[9px] rounded-[10px] border border-[#f1c0c5] bg-[#fff5f5] px-[13px] py-3 text-[13px] leading-[1.45] text-[#9e2736]"
+          role="alert"
+        >
           <span>{apiError}</span>
         </div>
       )}
 
-      <form className="auth-form" onSubmit={handleSubmit} noValidate>
-        <div className="form-field">
-          <label htmlFor="fullName">Full name</label>
-          <div className="input-wrap">
-            <UserRound className="input-icon" aria-hidden="true" />
+      <form className="grid gap-[19px]" onSubmit={handleSubmit} noValidate>
+        <div className="grid gap-2">
+          <label className="text-[13px] font-semibold text-[#26314d]" htmlFor="fullName">
+            Full name
+          </label>
+          <div className="relative">
+            <UserRound
+              className="pointer-events-none absolute left-3.5 top-1/2 size-[18px] -translate-y-1/2 text-[#8791a8]"
+              aria-hidden="true"
+            />
             <input
+              className="h-12 w-full box-border rounded-[10px] border border-[#dfe3ec] bg-white py-0 pl-[43px] pr-[45px] text-sm text-[#18223c] outline-none transition placeholder:text-[#a2aabd] focus:border-[#6a67df] focus:ring-[3px] focus:ring-[#6462db]/[0.12] aria-invalid:border-[#cc4656]"
               id="fullName"
               name="fullName"
               type="text"
@@ -95,17 +110,23 @@ export default function RegisterPage() {
             />
           </div>
           {fieldErrors.fullName && (
-            <p className="field-error" id="fullName-error">
+            <p className="m-0 text-xs text-[#b22f40]" id="fullName-error">
               {fieldErrors.fullName}
             </p>
           )}
         </div>
 
-        <div className="form-field">
-          <label htmlFor="email">Email address</label>
-          <div className="input-wrap">
-            <Mail className="input-icon" aria-hidden="true" />
+        <div className="grid gap-2">
+          <label className="text-[13px] font-semibold text-[#26314d]" htmlFor="email">
+            Email address
+          </label>
+          <div className="relative">
+            <Mail
+              className="pointer-events-none absolute left-3.5 top-1/2 size-[18px] -translate-y-1/2 text-[#8791a8]"
+              aria-hidden="true"
+            />
             <input
+              className="h-12 w-full box-border rounded-[10px] border border-[#dfe3ec] bg-white py-0 pl-[43px] pr-[45px] text-sm text-[#18223c] outline-none transition placeholder:text-[#a2aabd] focus:border-[#6a67df] focus:ring-[3px] focus:ring-[#6462db]/[0.12] aria-invalid:border-[#cc4656]"
               id="email"
               name="email"
               type="email"
@@ -122,7 +143,7 @@ export default function RegisterPage() {
             />
           </div>
           {fieldErrors.email && (
-            <p className="field-error" id="email-error">
+            <p className="m-0 text-xs text-[#b22f40]" id="email-error">
               {fieldErrors.email}
             </p>
           )}
@@ -140,15 +161,22 @@ export default function RegisterPage() {
           error={fieldErrors.password}
         />
 
-        <button className="submit-button" type="submit" disabled={isSubmitting}>
+        <button
+          className="mt-0.5 flex min-h-[49px] items-center justify-center gap-[9px] rounded-[10px] bg-[linear-gradient(100deg,#3569d4,#6653c9)] px-[18px] text-sm font-semibold text-white shadow-[0_8px_18px_rgba(75,85,191,0.2)] transition hover:brightness-105 hover:shadow-[0_10px_22px_rgba(75,85,191,0.27)] disabled:cursor-wait disabled:opacity-70 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#5b59d1]/30 [&_svg]:size-[17px]"
+          type="submit"
+          disabled={isSubmitting}
+        >
           {isSubmitting ? 'Creating account…' : 'Create account'}
           {!isSubmitting && <ArrowRight aria-hidden="true" />}
         </button>
       </form>
 
-      <p className="auth-switch">
+      <p className="mb-0 mt-[25px] text-center text-[13px] text-[#68728b]">
         Already have an account?{' '}
-        <Link className="text-link" to="/login">
+        <Link
+          className="font-bold text-[#514fc0] hover:text-[#3634a0] hover:underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#5b59d1]/30"
+          to="/login"
+        >
           Sign in
         </Link>
       </p>

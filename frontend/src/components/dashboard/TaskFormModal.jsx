@@ -55,7 +55,7 @@ export default function TaskFormModal({
 
   return (
     <div
-      className="task-modal-backdrop"
+      className="fixed inset-0 z-50 grid overflow-y-auto place-items-center bg-slate-950/40 p-4"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget && !isSaving) {
           onClose()
@@ -63,18 +63,22 @@ export default function TaskFormModal({
       }}
     >
       <section
-        className="task-modal"
+        className="w-full max-w-[510px] rounded-2xl border border-white/60 bg-white p-5 shadow-[0_22px_65px_rgba(20,29,52,0.2)] sm:p-6"
         role="dialog"
         aria-modal="true"
         aria-labelledby="task-modal-title"
       >
-        <div className="task-modal-header">
+        <div className="mb-5 flex items-start justify-between gap-3">
           <div>
-            <p className="dashboard-eyebrow">{task ? 'Task details' : 'Get started'}</p>
-            <h2 id="task-modal-title">{task ? 'Edit task' : 'Create a task'}</h2>
+            <p className="mb-1 text-[10px] font-bold uppercase tracking-[1.15px] text-indigo-600">
+              {task ? 'Task details' : 'Get started'}
+            </p>
+            <h2 className="m-0 text-xl font-bold tracking-tight text-slate-800" id="task-modal-title">
+              {task ? 'Edit task' : 'Create a task'}
+            </h2>
           </div>
           <button
-            className="icon-button"
+            className="grid size-[34px] shrink-0 place-items-center rounded-lg border border-slate-200 bg-white text-slate-500 hover:bg-slate-50 hover:text-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-wait disabled:opacity-50 [&_svg]:size-[17px]"
             type="button"
             aria-label="Close task form"
             onClick={onClose}
@@ -84,10 +88,13 @@ export default function TaskFormModal({
           </button>
         </div>
 
-        <form className="task-form" onSubmit={handleSubmit} noValidate>
-          <div className="task-form-field">
-            <label htmlFor="task-title">Title <span aria-hidden="true">*</span></label>
+        <form className="grid gap-4" onSubmit={handleSubmit} noValidate>
+          <div className="grid min-w-0 gap-1.5">
+            <label className="text-[11px] font-semibold text-slate-700" htmlFor="task-title">
+              Title <span className="text-rose-600" aria-hidden="true">*</span>
+            </label>
             <input
+              className="h-10 w-full min-w-0 rounded-lg border border-slate-200 bg-white px-3 text-xs text-slate-800 outline-none placeholder:text-slate-400 focus:border-indigo-500 focus:ring-3 focus:ring-indigo-500/10 aria-invalid:border-rose-500"
               autoFocus
               id="task-title"
               name="title"
@@ -97,14 +104,18 @@ export default function TaskFormModal({
               placeholder="What needs to get done?"
               maxLength={200}
               aria-invalid={Boolean(validationError && !title.trim())}
+              required
             />
           </div>
 
-          <div className="task-form-field">
-            <label htmlFor="task-description">Description</label>
-            <div className="task-textarea-wrap">
-              <FileText aria-hidden="true" />
+          <div className="grid min-w-0 gap-1.5">
+            <label className="text-[11px] font-semibold text-slate-700" htmlFor="task-description">
+              Description
+            </label>
+            <div className="relative">
+              <FileText className="pointer-events-none absolute left-3 top-3 size-4 text-slate-400" aria-hidden="true" />
               <textarea
+                className="min-h-[91px] w-full min-w-0 resize-y rounded-lg border border-slate-200 bg-white py-2.5 pl-9 pr-3 text-xs leading-5 text-slate-800 outline-none placeholder:text-slate-400 focus:border-indigo-500 focus:ring-3 focus:ring-indigo-500/10"
                 id="task-description"
                 name="description"
                 value={description}
@@ -116,12 +127,15 @@ export default function TaskFormModal({
             </div>
           </div>
 
-          <div className="task-form-row">
-            <div className="task-form-field">
-              <label htmlFor="task-status">Status</label>
-              <div className="task-select-wrap">
-                <ListChecks aria-hidden="true" />
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="grid min-w-0 gap-1.5">
+              <label className="text-[11px] font-semibold text-slate-700" htmlFor="task-status">
+                Status
+              </label>
+              <div className="relative">
+                <ListChecks className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
                 <select
+                  className="h-10 w-full min-w-0 appearance-none rounded-lg border border-slate-200 bg-white pl-9 pr-3 text-xs text-slate-800 outline-none focus:border-indigo-500 focus:ring-3 focus:ring-indigo-500/10"
                   id="task-status"
                   name="status"
                   value={status}
@@ -135,11 +149,14 @@ export default function TaskFormModal({
                 </select>
               </div>
             </div>
-            <div className="task-form-field">
-              <label htmlFor="task-due-date">Due date</label>
-              <div className="task-date-wrap">
-                <CalendarDays aria-hidden="true" />
+            <div className="grid min-w-0 gap-1.5">
+              <label className="text-[11px] font-semibold text-slate-700" htmlFor="task-due-date">
+                Due date
+              </label>
+              <div className="relative">
+                <CalendarDays className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
                 <input
+                  className="h-10 w-full min-w-0 rounded-lg border border-slate-200 bg-white pl-9 pr-2 text-xs text-slate-800 outline-none focus:border-indigo-500 focus:ring-3 focus:ring-indigo-500/10 aria-invalid:border-rose-500"
                   id="task-due-date"
                   name="dueDate"
                   type="date"
@@ -152,14 +169,14 @@ export default function TaskFormModal({
           </div>
 
           {(validationError || error) && (
-            <p className="task-form-error" role="alert">
+            <p className="m-0 text-[11px] leading-5 text-rose-700" role="alert">
               {validationError || error}
             </p>
           )}
 
-          <div className="task-form-actions">
+          <div className="mt-1 flex justify-end gap-2 border-t border-slate-100 pt-4">
             <button
-              className="dashboard-secondary-button"
+              className="inline-flex min-h-10 items-center justify-center rounded-lg border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-600 hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-wait disabled:opacity-50"
               type="button"
               onClick={onClose}
               disabled={isSaving}
@@ -167,7 +184,7 @@ export default function TaskFormModal({
               Cancel
             </button>
             <button
-              className="dashboard-primary-button"
+              className="inline-flex min-h-10 items-center justify-center rounded-lg bg-indigo-600 px-4 text-xs font-semibold text-white shadow-sm hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700 disabled:cursor-wait disabled:opacity-60"
               type="submit"
               disabled={isSaving}
             >

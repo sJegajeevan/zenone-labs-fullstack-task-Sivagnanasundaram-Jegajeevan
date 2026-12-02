@@ -3,7 +3,6 @@ import { hasAuthToken } from './api/apiClient'
 import DashboardPage from './pages/DashboardPage'
 import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
-import './App.css'
 
 function ProtectedRoute({ children }) {
   return hasAuthToken() ? children : <Navigate to="/login" replace />

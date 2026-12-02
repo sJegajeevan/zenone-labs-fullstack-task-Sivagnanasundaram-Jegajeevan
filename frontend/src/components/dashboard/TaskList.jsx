@@ -1,4 +1,4 @@
-import { ClipboardList, Plus } from 'lucide-react'
+import { ClipboardList, Plus, RefreshCw } from 'lucide-react'
 import TaskCard from './TaskCard'
 
 export default function TaskList({
@@ -6,36 +6,50 @@ export default function TaskList({
   filter,
   isLoading,
   hasLoadError,
+  errorMessage,
   isRefreshing,
   busyTaskId,
   onCreateTask,
   onDeleteTask,
   onEditTask,
   onFilterChange,
+  onRetry,
   onStatusChange,
 }) {
   const filters = ['All', 'To Do', 'In Progress', 'Completed']
 
   return (
-    <section className="task-section" id="my-tasks" aria-labelledby="task-list-title">
-      <div className="task-section-header">
+    <section className="mt-9 scroll-mt-6 sm:mt-11" id="my-tasks" aria-labelledby="task-list-title">
+      <div className="flex items-end justify-between gap-4">
         <div>
-          <p className="dashboard-eyebrow">Stay on top of it</p>
-          <h2 id="task-list-title">My tasks</h2>
+          <p className="mb-1 text-[10px] font-bold uppercase tracking-[1.15px] text-slate-500">
+            Stay on top of it
+          </p>
+          <h2 className="m-0 text-lg font-bold tracking-tight text-slate-800" id="task-list-title">
+            My tasks
+          </h2>
         </div>
-        <div className="task-section-tools">
-          {isRefreshing && <span className="refreshing-label">Refreshing…</span>}
-          <span className="task-total-label">
+        <div className="flex items-center gap-3">
+          {isRefreshing && (
+            <span className="text-[10px] text-slate-500" role="status">
+              Refreshing…
+            </span>
+          )}
+          <span className="inline-flex min-h-[25px] items-center rounded-full border border-slate-200 bg-white px-2.5 text-[10px] font-semibold text-slate-500">
             {tasks.length} {tasks.length === 1 ? 'task' : 'tasks'}
           </span>
         </div>
       </div>
 
-      <div className="task-filter-row" role="group" aria-label="Filter tasks by status">
+      <div className="my-4 flex flex-wrap gap-2" role="group" aria-label="Filter tasks by status">
         {filters.map((status) => (
           <button
             key={status}
-            className={`task-filter${filter === status ? ' is-selected' : ''}`}
+            className={`min-h-8 rounded-lg border px-3 text-[11px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 ${
+              filter === status
+                ? 'border-indigo-200 bg-indigo-50 text-indigo-700'
+                : 'border-transparent bg-transparent text-slate-500 hover:bg-indigo-50 hover:text-indigo-700'
+            }`}
             type="button"
             aria-pressed={filter === status}
             onClick={() => onFilterChange(status)}
@@ -46,12 +60,12 @@ export default function TaskList({
       </div>
 
       {isLoading ? (
-        <div className="task-list-loading" role="status" aria-live="polite">
-          <span className="loading-indicator" />
-          Loading your tasks…
+        <div className="flex min-h-[190px] items-center justify-center gap-3 text-xs text-slate-500" role="status" aria-live="polite">
+          <span className="size-[18px] animate-spin rounded-full border-2 border-indigo-100 border-t-indigo-600" />
+          <span>Loading your tasks…</span>
         </div>
       ) : tasks.length > 0 ? (
-        <div className="task-list">
+        <div className="grid gap-2.5">
           {tasks.map((task) => (
             <TaskCard
               key={task.id}
@@ -64,24 +78,38 @@ export default function TaskList({
           ))}
         </div>
       ) : hasLoadError ? (
-        <div className="task-list-error-state" role="status">
-          <strong>Your tasks could not be loaded</strong>
-          <span>Retry the request to check your task list.</span>
+        <div className="grid min-h-[210px] content-center justify-items-center gap-2 rounded-xl border border-rose-100 bg-white px-5 py-8 text-center" role="alert">
+          <strong className="text-sm font-semibold text-slate-700">
+            Your tasks could not be loaded
+          </strong>
+          <span className="max-w-md text-xs leading-5 text-slate-500">
+            {errorMessage || 'Retry the request to check your task list.'}
+          </span>
+          <button
+            className="mt-2 inline-flex min-h-9 items-center gap-2 rounded-lg bg-indigo-600 px-3 text-xs font-semibold text-white hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700"
+            type="button"
+            onClick={onRetry}
+          >
+            <RefreshCw className="size-4" aria-hidden="true" />
+            Retry
+          </button>
         </div>
       ) : (
-        <div className="task-empty-state">
-          <span className="task-empty-icon" aria-hidden="true">
-            <ClipboardList />
+        <div className="flex min-h-[250px] flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white/80 px-5 py-8 text-center">
+          <span className="mb-3.5 grid size-12 place-items-center rounded-2xl bg-indigo-50 text-indigo-700 [&_svg]:size-[22px]" aria-hidden="true">
+            <ClipboardList aria-hidden="true" />
           </span>
-          <h3>{filter === 'All' ? 'No tasks yet' : `No ${filter.toLowerCase()} tasks`}</h3>
-          <p>
+          <h3 className="m-0 text-sm font-semibold text-slate-800">
+            {filter === 'All' ? 'No tasks yet' : `No ${filter.toLowerCase()} tasks`}
+          </h3>
+          <p className="mb-0 mt-2 max-w-sm text-[11px] leading-5 text-slate-500">
             {filter === 'All'
               ? 'Add your first task and start making progress.'
               : 'There are no tasks in this status right now.'}
           </p>
           {filter === 'All' ? (
             <button
-              className="dashboard-primary-button"
+              className="mt-1 inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 text-xs font-semibold text-white shadow-sm hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700 [&_svg]:size-[17px]"
               type="button"
               onClick={onCreateTask}
             >
@@ -90,7 +118,7 @@ export default function TaskList({
             </button>
           ) : (
             <button
-              className="task-filter-reset"
+              className="mt-1 rounded px-2 py-1 text-[11px] font-bold text-indigo-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
               type="button"
               onClick={() => onFilterChange('All')}
             >

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { AlertCircle, RefreshCw } from 'lucide-react'
+import { AlertCircle, CheckCircle2, RefreshCw, X } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import {
   createTask,
@@ -14,7 +14,6 @@ import DashboardSidebar from '../components/dashboard/DashboardSidebar'
 import TaskFormModal from '../components/dashboard/TaskFormModal'
 import TaskList from '../components/dashboard/TaskList'
 import TaskSummaryCard from '../components/dashboard/TaskSummaryCard'
-import '../components/dashboard/Dashboard.css'
 
 const taskStatuses = ['To Do', 'In Progress', 'Completed']
 
@@ -27,6 +26,7 @@ export default function DashboardPage() {
   const [isRefreshing, setIsRefreshing] = useState(false)
   const [loadError, setLoadError] = useState('')
   const [operationError, setOperationError] = useState('')
+  const [successMessage, setSuccessMessage] = useState('')
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [editingTask, setEditingTask] = useState(null)
   const [isSaving, setIsSaving] = useState(false)
@@ -97,12 +97,14 @@ export default function DashboardPage() {
   function openCreateModal() {
     setEditingTask(null)
     setOperationError('')
+    setSuccessMessage('')
     setIsModalOpen(true)
   }
 
   function openEditModal(task) {
     setEditingTask(task)
     setOperationError('')
+    setSuccessMessage('')
     setIsModalOpen(true)
   }
 
@@ -117,12 +119,15 @@ export default function DashboardPage() {
   async function handleSaveTask(taskData) {
     setIsSaving(true)
     setOperationError('')
+    setSuccessMessage('')
 
     try {
       if (editingTask) {
         await updateTask(editingTask.id, taskData)
+        setSuccessMessage('Task updated successfully.')
       } else {
         await createTask(taskData)
+        setSuccessMessage('Task created successfully.')
       }
       setIsModalOpen(false)
       setEditingTask(null)
@@ -145,9 +150,11 @@ export default function DashboardPage() {
     }
 
     setOperationError('')
+    setSuccessMessage('')
     setBusyTaskId(task.id)
     try {
       await deleteTask(task.id)
+      setSuccessMessage('Task deleted successfully.')
       await fetchTasks()
     } catch (error) {
       setOperationError(
@@ -164,6 +171,7 @@ export default function DashboardPage() {
     }
 
     setOperationError('')
+    setSuccessMessage('')
     setBusyTaskId(task.id)
     try {
       await updateTask(task.id, {
@@ -172,6 +180,7 @@ export default function DashboardPage() {
         status,
         dueDate: task.dueDate,
       })
+      setSuccessMessage('Task status updated successfully.')
       await fetchTasks()
     } catch (error) {
       setOperationError(
@@ -183,7 +192,7 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="dashboard-shell">
+    <div className="min-h-screen bg-slate-50 text-slate-800">
       <DashboardSidebar
         activeSection={activeSection}
         isMobileOpen={isMobileMenuOpen}
@@ -192,23 +201,29 @@ export default function DashboardPage() {
         onNavigate={setActiveSection}
       />
 
-      <main className="dashboard-main">
-        <div className="dashboard-content">
+      <main className="min-h-screen lg:pl-64">
+        <div className="mx-auto w-full max-w-[1370px] px-4 py-6 sm:px-6 sm:py-8 lg:px-10 lg:py-10">
           <DashboardHeader
             onCreateTask={openCreateModal}
             onOpenMenu={() => setIsMobileMenuOpen(true)}
           />
 
-          <section className="dashboard-overview" id="overview">
-            <div className="overview-section-heading">
+          <section className="scroll-mt-6" id="overview">
+            <div className="mb-4 flex items-end justify-between gap-4">
               <div>
-                <p className="dashboard-eyebrow">At a glance</p>
-                <h2>Task overview</h2>
+                <p className="mb-1 text-[10px] font-bold uppercase tracking-[1.15px] text-slate-500">
+                  At a glance
+                </p>
+                <h2 className="m-0 text-lg font-bold tracking-tight text-slate-800">
+                  Task overview
+                </h2>
               </div>
-              <span className="overview-caption">Your progress, all in one place</span>
+              <span className="hidden pb-0.5 text-xs text-slate-400 sm:inline">
+                Your progress, all in one place
+              </span>
             </div>
 
-            <div className="task-summary-grid">
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
               <TaskSummaryCard
                 label="Total tasks"
                 value={summary.total}
@@ -228,20 +243,47 @@ export default function DashboardPage() {
             </div>
           </section>
 
-          {(loadError || operationError) && (
-            <div className="dashboard-error" role="alert">
-              <AlertCircle aria-hidden="true" />
-              <span>{operationError || loadError}</span>
-              {loadError && !operationError && (
-                <button
-                  className="dashboard-error-retry"
-                  type="button"
-                  onClick={() => void fetchTasks({ blocking: !tasks.length })}
-                >
-                  <RefreshCw aria-hidden="true" />
-                  Retry
-                </button>
-              )}
+          {operationError && !isModalOpen && (
+            <div
+              className="mt-5 flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm leading-5 text-rose-800"
+              role="alert"
+            >
+              <AlertCircle className="mt-0.5 size-[18px] shrink-0" aria-hidden="true" />
+              <span className="flex-1">{operationError}</span>
+            </div>
+          )}
+          {loadError && tasks.length > 0 && (
+            <div
+              className="mt-5 flex items-center gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm leading-5 text-rose-800"
+              role="alert"
+            >
+              <AlertCircle className="size-[18px] shrink-0" aria-hidden="true" />
+              <span className="flex-1">{loadError}</span>
+              <button
+                className="inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-md px-2 text-xs font-semibold text-rose-800 hover:bg-rose-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-700"
+                type="button"
+                onClick={() => void fetchTasks()}
+              >
+                <RefreshCw className="size-3.5" aria-hidden="true" />
+                Retry
+              </button>
+            </div>
+          )}
+          {successMessage && (
+            <div
+              className="mt-5 flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm leading-5 text-emerald-800"
+              role="status"
+            >
+              <CheckCircle2 className="mt-0.5 size-[18px] shrink-0" aria-hidden="true" />
+              <span className="flex-1">{successMessage}</span>
+              <button
+                className="grid size-7 shrink-0 place-items-center rounded-md text-emerald-700 hover:bg-emerald-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
+                type="button"
+                aria-label="Dismiss success message"
+                onClick={() => setSuccessMessage('')}
+              >
+                <X className="size-4" aria-hidden="true" />
+              </button>
             </div>
           )}
 
@@ -250,12 +292,14 @@ export default function DashboardPage() {
             filter={filter}
             isLoading={isLoading}
             hasLoadError={Boolean(loadError && tasks.length === 0)}
+            errorMessage={loadError}
             isRefreshing={isRefreshing}
             busyTaskId={busyTaskId}
             onCreateTask={openCreateModal}
             onDeleteTask={handleDeleteTask}
             onEditTask={openEditModal}
             onFilterChange={setFilter}
+            onRetry={() => void fetchTasks({ blocking: !tasks.length })}
             onStatusChange={handleStatusChange}
           />
         </div>
