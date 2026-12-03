@@ -1,11 +1,10 @@
 import { LayoutDashboard, ListTodo, LogOut, X } from 'lucide-react'
+import { NavLink } from 'react-router-dom'
 
 export default function DashboardSidebar({
-  activeSection,
   isMobileOpen,
   onCloseMobile,
   onLogout,
-  onNavigate,
 }) {
   return (
     <>
@@ -45,36 +44,35 @@ export default function DashboardSidebar({
           Workspace
         </p>
         <nav className="grid gap-1">
-          <a
-            className={`flex min-h-[43px] items-center gap-3 rounded-lg px-3 text-[13px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 ${
-              activeSection === 'dashboard'
-                ? 'bg-indigo-50 text-indigo-700'
-                : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-700'
-            }`}
-            href="#overview"
-            onClick={() => {
-              onNavigate('dashboard')
-              onCloseMobile()
-            }}
+          <NavLink
+            className={({ isActive }) =>
+              `flex min-h-[43px] items-center gap-3 rounded-lg px-3 text-[13px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 ${
+                isActive
+                  ? 'bg-indigo-50 text-indigo-700'
+                  : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-700'
+              }`
+            }
+            to="/dashboard"
+            end
+            onClick={onCloseMobile}
           >
             <LayoutDashboard aria-hidden="true" />
             <span>Dashboard</span>
-          </a>
-          <a
-            className={`flex min-h-[43px] items-center gap-3 rounded-lg px-3 text-[13px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 ${
-              activeSection === 'tasks'
-                ? 'bg-indigo-50 text-indigo-700'
-                : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-700'
-            }`}
-            href="#my-tasks"
-            onClick={() => {
-              onNavigate('tasks')
-              onCloseMobile()
-            }}
+          </NavLink>
+          <NavLink
+            className={({ isActive }) =>
+              `flex min-h-[43px] items-center gap-3 rounded-lg px-3 text-[13px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 ${
+                isActive
+                  ? 'bg-indigo-50 text-indigo-700'
+                  : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-700'
+              }`
+            }
+            to="/tasks"
+            onClick={onCloseMobile}
           >
             <ListTodo aria-hidden="true" />
             <span>My Tasks</span>
-          </a>
+          </NavLink>
         </nav>
 
         <div className="mt-auto grid gap-3 border-t border-slate-100 pt-4">

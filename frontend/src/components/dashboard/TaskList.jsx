@@ -4,6 +4,7 @@ import TaskCard from './TaskCard'
 export default function TaskList({
   tasks,
   filter,
+  searchTerm,
   isLoading,
   hasLoadError,
   errorMessage,
@@ -13,6 +14,7 @@ export default function TaskList({
   onDeleteTask,
   onEditTask,
   onFilterChange,
+  onSearchChange,
   onRetry,
   onStatusChange,
 }) {
@@ -39,6 +41,20 @@ export default function TaskList({
             {tasks.length} {tasks.length === 1 ? 'task' : 'tasks'}
           </span>
         </div>
+      </div>
+
+      <div className="my-4">
+        <label className="sr-only" htmlFor="task-search">
+          Search tasks by title
+        </label>
+        <input
+          className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-xs text-slate-800 outline-none placeholder:text-slate-400 focus:border-indigo-500 focus:ring-3 focus:ring-indigo-500/10 sm:max-w-sm"
+          id="task-search"
+          type="search"
+          value={searchTerm}
+          onChange={(event) => onSearchChange(event.target.value)}
+          placeholder="Search tasks by title"
+        />
       </div>
 
       <div className="my-4 flex flex-wrap gap-2" role="group" aria-label="Filter tasks by status">
@@ -100,14 +116,28 @@ export default function TaskList({
             <ClipboardList aria-hidden="true" />
           </span>
           <h3 className="m-0 text-sm font-semibold text-slate-800">
-            {filter === 'All' ? 'No tasks yet' : `No ${filter.toLowerCase()} tasks`}
+            {searchTerm
+              ? 'No matching tasks'
+              : filter === 'All'
+                ? 'No tasks yet'
+                : `No ${filter.toLowerCase()} tasks`}
           </h3>
           <p className="mb-0 mt-2 max-w-sm text-[11px] leading-5 text-slate-500">
-            {filter === 'All'
-              ? 'Add your first task and start making progress.'
-              : 'There are no tasks in this status right now.'}
+            {searchTerm
+              ? 'Try another title or adjust your status filter.'
+              : filter === 'All'
+                ? 'Add your first task and start making progress.'
+                : 'There are no tasks in this status right now.'}
           </p>
-          {filter === 'All' ? (
+          {searchTerm ? (
+            <button
+              className="mt-1 rounded px-2 py-1 text-[11px] font-bold text-indigo-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+              type="button"
+              onClick={() => onSearchChange('')}
+            >
+              Clear search
+            </button>
+          ) : filter === 'All' ? (
             <button
               className="mt-1 inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 text-xs font-semibold text-white shadow-sm hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700 [&_svg]:size-[17px]"
               type="button"

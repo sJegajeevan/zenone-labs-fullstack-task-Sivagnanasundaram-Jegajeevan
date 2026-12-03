@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { hasAuthToken } from './api/apiClient'
 import DashboardPage from './pages/DashboardPage'
 import LoginPage from './pages/LoginPage'
+import MyTasksPage from './pages/MyTasksPage'
 import RegisterPage from './pages/RegisterPage'
 
 function ProtectedRoute({ children }) {
@@ -19,6 +20,14 @@ function App() {
           element={
             <ProtectedRoute>
               <DashboardPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/tasks"
+          element={
+            <ProtectedRoute>
+              <MyTasksPage />
             </ProtectedRoute>
           }
         />

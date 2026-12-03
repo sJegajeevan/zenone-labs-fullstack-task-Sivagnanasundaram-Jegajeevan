@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { CalendarDays, FileText, ListChecks, X } from 'lucide-react'
+import { CalendarDays, ChevronDown, FileText, ListChecks, X } from 'lucide-react'
 
 const taskStatuses = ['To Do', 'In Progress', 'Completed']
 
@@ -135,7 +135,7 @@ export default function TaskFormModal({
               <div className="relative">
                 <ListChecks className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
                 <select
-                  className="h-10 w-full min-w-0 appearance-none rounded-lg border border-slate-200 bg-white pl-9 pr-3 text-xs text-slate-800 outline-none focus:border-indigo-500 focus:ring-3 focus:ring-indigo-500/10"
+                  className="h-10 w-full min-w-0 appearance-none rounded-lg border border-slate-200 bg-white pl-9 pr-9 text-xs text-slate-800 outline-none focus:border-indigo-500 focus:ring-3 focus:ring-indigo-500/10"
                   id="task-status"
                   name="status"
                   value={status}
@@ -147,6 +147,10 @@ export default function TaskFormModal({
                     </option>
                   ))}
                 </select>
+                <ChevronDown
+                  className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-slate-400"
+                  aria-hidden="true"
+                />
               </div>
             </div>
             <div className="grid min-w-0 gap-1.5">
