@@ -3,6 +3,8 @@ import TaskCard from './TaskCard'
 
 export default function TaskList({
   tasks,
+  isAdmin = false,
+  totalCount,
   filter,
   searchTerm,
   isLoading,
@@ -28,7 +30,7 @@ export default function TaskList({
             Stay on top of it
           </p>
           <h2 className="m-0 text-lg font-bold tracking-tight text-slate-800" id="task-list-title">
-            My tasks
+            {isAdmin ? 'All tasks' : 'My tasks'}
           </h2>
         </div>
         <div className="flex items-center gap-3">
@@ -38,7 +40,7 @@ export default function TaskList({
             </span>
           )}
           <span className="inline-flex min-h-[25px] items-center rounded-full border border-slate-200 bg-white px-2.5 text-[10px] font-semibold text-slate-500">
-            {tasks.length} {tasks.length === 1 ? 'task' : 'tasks'}
+            {totalCount} {totalCount === 1 ? 'task' : 'tasks'}
           </span>
         </div>
       </div>
@@ -86,6 +88,7 @@ export default function TaskList({
             <TaskCard
               key={task.id}
               task={task}
+              showOwner={isAdmin}
               isBusy={busyTaskId === task.id}
               onDelete={onDeleteTask}
               onEdit={onEditTask}

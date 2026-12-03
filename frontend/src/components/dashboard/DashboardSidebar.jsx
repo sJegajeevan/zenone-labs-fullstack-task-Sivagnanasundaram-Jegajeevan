@@ -1,11 +1,37 @@
-import { LayoutDashboard, ListTodo, LogOut, X } from 'lucide-react'
+import {
+  LayoutDashboard,
+  ListTodo,
+  LogOut,
+  Users,
+  X,
+} from 'lucide-react'
 import { NavLink } from 'react-router-dom'
+
+const navigationClass = ({ isActive }) =>
+  `flex min-h-[43px] items-center gap-3 rounded-lg px-3 text-[13px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 ${
+    isActive
+      ? 'bg-indigo-50 text-indigo-700'
+      : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-700'
+  }`
 
 export default function DashboardSidebar({
   isMobileOpen,
+  role,
   onCloseMobile,
   onLogout,
 }) {
+  const navigationItems =
+    role === 'Admin'
+      ? [
+          { label: 'Admin Dashboard', to: '/admin', icon: LayoutDashboard, end: true },
+          { label: 'All Tasks', to: '/admin/tasks', icon: ListTodo },
+          { label: 'User Overview', to: '/admin/users', icon: Users },
+        ]
+      : [
+          { label: 'Dashboard', to: '/dashboard', icon: LayoutDashboard, end: true },
+          { label: 'My Tasks', to: '/tasks', icon: ListTodo },
+        ]
+
   return (
     <>
       {isMobileOpen && (
@@ -44,35 +70,18 @@ export default function DashboardSidebar({
           Workspace
         </p>
         <nav className="grid gap-1">
-          <NavLink
-            className={({ isActive }) =>
-              `flex min-h-[43px] items-center gap-3 rounded-lg px-3 text-[13px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 ${
-                isActive
-                  ? 'bg-indigo-50 text-indigo-700'
-                  : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-700'
-              }`
-            }
-            to="/dashboard"
-            end
-            onClick={onCloseMobile}
-          >
-            <LayoutDashboard aria-hidden="true" />
-            <span>Dashboard</span>
-          </NavLink>
-          <NavLink
-            className={({ isActive }) =>
-              `flex min-h-[43px] items-center gap-3 rounded-lg px-3 text-[13px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 ${
-                isActive
-                  ? 'bg-indigo-50 text-indigo-700'
-                  : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-700'
-              }`
-            }
-            to="/tasks"
-            onClick={onCloseMobile}
-          >
-            <ListTodo aria-hidden="true" />
-            <span>My Tasks</span>
-          </NavLink>
+          {navigationItems.map(({ label, to, icon: Icon, end }) => (
+            <NavLink
+              className={navigationClass}
+              key={to}
+              to={to}
+              end={end}
+              onClick={onCloseMobile}
+            >
+              <Icon aria-hidden="true" />
+              <span>{label}</span>
+            </NavLink>
+          ))}
         </nav>
 
         <div className="mt-auto grid gap-3 border-t border-slate-100 pt-4">
@@ -87,7 +96,9 @@ export default function DashboardSidebar({
               <strong className="overflow-hidden text-ellipsis whitespace-nowrap text-[11px] font-semibold text-slate-700">
                 ZenTask account
               </strong>
-              <span className="text-[10px] text-slate-400">Personal workspace</span>
+              <span className="text-[10px] text-slate-400">
+                {role === 'Admin' ? 'Administrator' : 'Personal workspace'}
+              </span>
             </span>
           </div>
           <button

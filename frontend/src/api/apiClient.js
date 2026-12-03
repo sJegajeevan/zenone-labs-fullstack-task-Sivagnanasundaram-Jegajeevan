@@ -1,6 +1,7 @@
 import axios from 'axios'
 
 let accessToken = null
+let authenticatedRole = null
 
 export const apiClient = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:5188',
@@ -32,10 +33,15 @@ apiClient.interceptors.response.use(
   },
 )
 
-export function setAuthToken(token) {
+export function setAuthToken(token, role = null) {
   accessToken = token || null
+  authenticatedRole = accessToken && ['Admin', 'User'].includes(role) ? role : null
 }
 
 export function hasAuthToken() {
   return Boolean(accessToken)
+}
+
+export function getAuthRole() {
+  return authenticatedRole
 }

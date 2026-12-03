@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useRef, useState } from 'react'
 import { AlertCircle, CheckCircle2, X } from 'lucide-react'
 import {
   createTask,
@@ -6,6 +6,7 @@ import {
   updateTask,
 } from '../api/taskApi'
 import { getApiErrorMessage } from '../api/getApiErrorMessage'
+import DeleteConfirmModal from '../components/dashboard/DeleteConfirmModal'
 import TaskFormModal from '../components/dashboard/TaskFormModal'
 import TaskList from '../components/dashboard/TaskList'
 import WorkspaceLayout from '../components/dashboard/WorkspaceLayout'
@@ -13,31 +14,50 @@ import useTasks from '../hooks/useTasks'
 
 const taskStatuses = ['To Do', 'In Progress', 'Completed']
 
-export default function MyTasksPage() {
+function getPageNumbers(currentPage, totalPages) {
+  const firstPage = Math.max(1, Math.min(currentPage - 2, totalPages - 4))
+  const lastPage = Math.min(totalPages, firstPage + 4)
+  return Array.from(
+    { length: lastPage - firstPage + 1 },
+    (_, index) => firstPage + index,
+  )
+}
+
+export default function MyTasksPage({ adminView = false }) {
+  const [filter, setFilter] = useState('All')
+  const [searchTerm, setSearchTerm] = useState('')
   const {
     tasks,
+    pageNumber,
+    setPageNumber,
+    pagination,
     isLoading,
     isRefreshing,
     loadError,
     fetchTasks,
-  } = useTasks()
-  const [filter, setFilter] = useState('All')
-  const [searchTerm, setSearchTerm] = useState('')
+  } = useTasks({
+    status: filter === 'All' ? '' : filter,
+    searchTerm,
+  })
   const [operationError, setOperationError] = useState('')
   const [successMessage, setSuccessMessage] = useState('')
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [editingTask, setEditingTask] = useState(null)
   const [isSaving, setIsSaving] = useState(false)
+  const [taskToDelete, setTaskToDelete] = useState(null)
+  const [isDeleting, setIsDeleting] = useState(false)
+  const deleteRequestInProgress = useRef(false)
   const [busyTaskId, setBusyTaskId] = useState(null)
 
-  const visibleTasks = useMemo(() => {
-    const normalizedSearch = searchTerm.trim().toLocaleLowerCase()
-    return tasks.filter(
-      (task) =>
-        (filter === 'All' || task.status === filter) &&
-        task.title.toLocaleLowerCase().includes(normalizedSearch),
-    )
-  }, [filter, searchTerm, tasks])
+  function handleFilterChange(value) {
+    setFilter(value)
+    setPageNumber(1)
+  }
+
+  function handleSearchChange(value) {
+    setSearchTerm(value)
+    setPageNumber(1)
+  }
 
   function openCreateModal() {
     setEditingTask(null)
@@ -76,7 +96,11 @@ export default function MyTasksPage() {
       }
       setIsModalOpen(false)
       setEditingTask(null)
-      await fetchTasks()
+      if (!editingTask && pageNumber !== 1) {
+        setPageNumber(1)
+      } else {
+        await fetchTasks()
+      }
     } catch (error) {
       setOperationError(
         getApiErrorMessage(error, 'Could not save this task. Please try again.'),
@@ -86,20 +110,36 @@ export default function MyTasksPage() {
     }
   }
 
-  async function handleDeleteTask(task) {
-    const confirmed = window.confirm(
-      `Delete "${task.title}"? This action cannot be undone.`,
-    )
-    if (!confirmed) {
+  function handleDeleteTask(task) {
+    if (deleteRequestInProgress.current) {
       return
     }
 
     setOperationError('')
     setSuccessMessage('')
-    setBusyTaskId(task.id)
+    setTaskToDelete(task)
+  }
+
+  function closeDeleteModal() {
+    if (!isDeleting) {
+      setTaskToDelete(null)
+    }
+  }
+
+  async function confirmDeleteTask() {
+    if (!taskToDelete || deleteRequestInProgress.current) {
+      return
+    }
+
+    deleteRequestInProgress.current = true
+    setIsDeleting(true)
+    setOperationError('')
+    setSuccessMessage('')
+    setBusyTaskId(taskToDelete.id)
     try {
-      await deleteTask(task.id)
+      await deleteTask(taskToDelete.id)
       setSuccessMessage('Task deleted successfully.')
+      setTaskToDelete(null)
       await fetchTasks()
     } catch (error) {
       setOperationError(
@@ -107,6 +147,8 @@ export default function MyTasksPage() {
       )
     } finally {
       setBusyTaskId(null)
+      setIsDeleting(false)
+      deleteRequestInProgress.current = false
     }
   }
 
@@ -138,8 +180,12 @@ export default function MyTasksPage() {
 
   return (
     <WorkspaceLayout
-      title="My Tasks"
-      description="Search, organize, and keep every task moving forward."
+      title={adminView ? 'All Tasks' : 'My Tasks'}
+      description={
+        adminView
+          ? 'Review, search, update, and manage tasks across all users.'
+          : 'Search, organize, and keep every task moving forward.'
+      }
       onCreateTask={openCreateModal}
     >
       {operationError && !isModalOpen && (
@@ -186,7 +232,9 @@ export default function MyTasksPage() {
       )}
 
       <TaskList
-        tasks={visibleTasks}
+        tasks={tasks}
+        isAdmin={adminView}
+        totalCount={pagination.totalCount}
         filter={filter}
         searchTerm={searchTerm}
         isLoading={isLoading}
@@ -197,11 +245,57 @@ export default function MyTasksPage() {
         onCreateTask={openCreateModal}
         onDeleteTask={handleDeleteTask}
         onEditTask={openEditModal}
-        onFilterChange={setFilter}
-        onSearchChange={setSearchTerm}
+        onFilterChange={handleFilterChange}
+        onSearchChange={handleSearchChange}
         onRetry={() => void fetchTasks({ blocking: !tasks.length })}
         onStatusChange={handleStatusChange}
       />
+      {pagination.totalCount > 0 && (
+        <div className="mt-5 flex flex-col items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 sm:flex-row">
+          <p className="m-0 text-xs text-slate-500">
+            Showing{' '}
+            {Math.min((pageNumber - 1) * pagination.pageSize + 1, pagination.totalCount)}
+            {'–'}
+            {Math.min(pageNumber * pagination.pageSize, pagination.totalCount)} of{' '}
+            {pagination.totalCount} {pagination.totalCount === 1 ? 'task' : 'tasks'}
+          </p>
+          <nav className="flex items-center gap-1" aria-label="Task pages">
+            <button
+              className="min-h-9 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-600 hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-not-allowed disabled:opacity-50"
+              type="button"
+              onClick={() => setPageNumber((currentPage) => currentPage - 1)}
+              disabled={pageNumber <= 1 || isRefreshing}
+            >
+              Previous
+            </button>
+            {getPageNumbers(pageNumber, pagination.totalPages).map((page) => (
+              <button
+                key={page}
+                className={`grid size-9 place-items-center rounded-lg border text-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 ${
+                  pageNumber === page
+                    ? 'border-indigo-200 bg-indigo-50 text-indigo-700'
+                    : 'border-transparent text-slate-500 hover:bg-indigo-50 hover:text-indigo-700'
+                }`}
+                type="button"
+                aria-label={`Page ${page}`}
+                aria-current={pageNumber === page ? 'page' : undefined}
+                onClick={() => setPageNumber(page)}
+                disabled={isRefreshing}
+              >
+                {page}
+              </button>
+            ))}
+            <button
+              className="min-h-9 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-600 hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-not-allowed disabled:opacity-50"
+              type="button"
+              onClick={() => setPageNumber((currentPage) => currentPage + 1)}
+              disabled={pageNumber >= pagination.totalPages || isRefreshing}
+            >
+              Next
+            </button>
+          </nav>
+        </div>
+      )}
 
       {isModalOpen && (
         <TaskFormModal
@@ -211,6 +305,15 @@ export default function MyTasksPage() {
           isSaving={isSaving}
           onClose={closeModal}
           onSubmit={handleSaveTask}
+        />
+      )}
+      {taskToDelete && (
+        <DeleteConfirmModal
+          task={taskToDelete}
+          error={operationError}
+          isDeleting={isDeleting}
+          onClose={closeDeleteModal}
+          onConfirm={() => void confirmDeleteTask()}
         />
       )}
     </WorkspaceLayout>

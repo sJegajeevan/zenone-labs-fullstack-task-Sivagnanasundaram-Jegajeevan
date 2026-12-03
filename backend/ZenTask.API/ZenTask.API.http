@@ -1,8 +1,8 @@
 @ZenTask.API_HostAddress = https://localhost:7052
 @token = paste-your-jwt-token-here
 
-### Get all tasks
-GET {{ZenTask.API_HostAddress}}/tasks
+### Get a page of tasks
+GET {{ZenTask.API_HostAddress}}/tasks?pageNumber=1&pageSize=10
 Accept: application/json
 Authorization: Bearer {{token}}
 

@@ -1,26 +1,39 @@
 using System.Security.Claims;
+using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ZenTask.API.DTOs;
+using ZenTask.API.Models;
 using ZenTask.API.Services;
 
 namespace ZenTask.API.Controllers;
 
 [ApiController]
-[Authorize]
+[Authorize(Roles = UserRoles.Admin + "," + UserRoles.User)]
 [Route("tasks")]
 public sealed class TasksController(ITaskService taskService) : ControllerBase
 {
     [HttpGet]
-    public async Task<ActionResult<IReadOnlyList<TaskResponse>>> GetAll(
-        CancellationToken cancellationToken)
+    public async Task<ActionResult<TaskPageResponse>> GetAll(
+        CancellationToken cancellationToken,
+        [FromQuery, Range(1, int.MaxValue)] int pageNumber = 1,
+        [FromQuery, Range(1, 100)] int pageSize = 10,
+        [FromQuery, RegularExpression("^(To Do|In Progress|Completed)$")] string? status = null,
+        [FromQuery, StringLength(200)] string? searchTerm = null)
     {
         if (!TryGetUserId(out var userId))
         {
             return Unauthorized();
         }
 
-        var tasks = await taskService.GetAllAsync(userId, cancellationToken);
+        int? taskOwnerId = User.IsInRole(UserRoles.Admin) ? null : userId;
+        var tasks = await taskService.GetPageAsync(
+            taskOwnerId,
+            pageNumber,
+            pageSize,
+            status,
+            searchTerm,
+            cancellationToken);
         return Ok(tasks);
     }
 
@@ -34,7 +47,8 @@ public sealed class TasksController(ITaskService taskService) : ControllerBase
             return Unauthorized();
         }
 
-        var task = await taskService.GetByIdAsync(userId, id, cancellationToken);
+        int? taskOwnerId = User.IsInRole(UserRoles.Admin) ? null : userId;
+        var task = await taskService.GetByIdAsync(taskOwnerId, id, cancellationToken);
         return task is null ? NotFound() : Ok(task);
     }
 
@@ -63,7 +77,8 @@ public sealed class TasksController(ITaskService taskService) : ControllerBase
             return Unauthorized();
         }
 
-        var task = await taskService.UpdateAsync(userId, id, request, cancellationToken);
+        int? taskOwnerId = User.IsInRole(UserRoles.Admin) ? null : userId;
+        var task = await taskService.UpdateAsync(taskOwnerId, id, request, cancellationToken);
         return task is null ? NotFound() : Ok(task);
     }
 
@@ -77,7 +92,8 @@ public sealed class TasksController(ITaskService taskService) : ControllerBase
             return Unauthorized();
         }
 
-        var deleted = await taskService.DeleteAsync(userId, id, cancellationToken);
+        int? taskOwnerId = User.IsInRole(UserRoles.Admin) ? null : userId;
+        var deleted = await taskService.DeleteAsync(taskOwnerId, id, cancellationToken);
         return deleted ? NoContent() : NotFound();
     }
 

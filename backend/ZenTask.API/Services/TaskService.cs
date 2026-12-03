@@ -7,27 +7,66 @@ namespace ZenTask.API.Services;
 
 public sealed class TaskService(ApplicationDbContext context) : ITaskService
 {
-    public async Task<IReadOnlyList<TaskResponse>> GetAllAsync(
-        int userId,
+    public async Task<TaskPageResponse> GetPageAsync(
+        int? userId,
+        int pageNumber,
+        int pageSize,
+        string? status,
+        string? searchTerm,
         CancellationToken cancellationToken)
     {
-        var tasks = await context.Tasks
+        var userTasks = context.Tasks
             .AsNoTracking()
-            .Where(task => task.UserId == userId)
+            .Where(task => userId == null || task.UserId == userId);
+
+        if (!string.IsNullOrWhiteSpace(status))
+        {
+            userTasks = userTasks.Where(task => task.Status == status.Trim());
+        }
+
+        var normalizedSearch = searchTerm?.Trim().ToLowerInvariant();
+        if (!string.IsNullOrEmpty(normalizedSearch))
+        {
+            userTasks = userTasks.Where(
+                task => task.Title.ToLower().Contains(normalizedSearch));
+        }
+
+        var totalCount = await userTasks.CountAsync(cancellationToken);
+        var statusCounts = await userTasks
+            .GroupBy(task => task.Status)
+            .Select(group => new { group.Key, Count = group.Count() })
+            .ToDictionaryAsync(
+                group => group.Key,
+                group => group.Count,
+                cancellationToken);
+
+        var totalPages = (int)Math.Ceiling(totalCount / (double)pageSize);
+        var currentPage = totalPages == 0 ? 1 : Math.Min(pageNumber, totalPages);
+        var tasks = await userTasks
+            .OrderByDescending(task => task.Id)
+            .Skip((currentPage - 1) * pageSize)
+            .Take(pageSize)
             .ToListAsync(cancellationToken);
 
-        return tasks.Select(ToResponse).ToList();
+        return new TaskPageResponse(
+            tasks.Select(ToResponse).ToList(),
+            currentPage,
+            pageSize,
+            totalCount,
+            totalPages,
+            statusCounts);
     }
 
     public async Task<TaskResponse?> GetByIdAsync(
-        int userId,
+        int? userId,
         int id,
         CancellationToken cancellationToken)
     {
         var task = await context.Tasks
             .AsNoTracking()
             .SingleOrDefaultAsync(
-                task => task.Id == id && task.UserId == userId,
+                task => task.Id == id &&
+                    (userId == null || task.UserId == userId),
                 cancellationToken);
 
         return task is null ? null : ToResponse(task);
@@ -54,13 +93,14 @@ public sealed class TaskService(ApplicationDbContext context) : ITaskService
     }
 
     public async Task<TaskResponse?> UpdateAsync(
-        int userId,
+        int? userId,
         int id,
         UpdateTaskRequest request,
         CancellationToken cancellationToken)
     {
         var task = await context.Tasks.SingleOrDefaultAsync(
-            task => task.Id == id && task.UserId == userId,
+            task => task.Id == id &&
+                (userId == null || task.UserId == userId),
             cancellationToken);
 
         if (task is null)
@@ -79,12 +119,13 @@ public sealed class TaskService(ApplicationDbContext context) : ITaskService
     }
 
     public async Task<bool> DeleteAsync(
-        int userId,
+        int? userId,
         int id,
         CancellationToken cancellationToken)
     {
         var task = await context.Tasks.SingleOrDefaultAsync(
-            task => task.Id == id && task.UserId == userId,
+            task => task.Id == id &&
+                (userId == null || task.UserId == userId),
             cancellationToken);
 
         if (task is null)
@@ -106,6 +147,7 @@ public sealed class TaskService(ApplicationDbContext context) : ITaskService
 
         return new TaskResponse(
             task.Id,
+            task.UserId,
             task.Title,
             task.Description,
             task.Status,

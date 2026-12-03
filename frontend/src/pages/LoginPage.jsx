@@ -42,13 +42,19 @@ export default function LoginPage() {
         email: email.trim(),
         password,
       })
-      if (typeof response.data?.token !== 'string' || !response.data.token) {
-        setApiError('Login succeeded, but the server did not return an access token.')
+      if (
+        typeof response.data?.token !== 'string' ||
+        !response.data.token ||
+        !['Admin', 'User'].includes(response.data?.user?.role)
+      ) {
+        setApiError('Login succeeded, but the server did not return valid account details.')
         return
       }
 
-      setAuthToken(response.data.token)
-      navigate('/dashboard', { replace: true })
+      setAuthToken(response.data.token, response.data.user.role)
+      navigate(response.data.user.role === 'Admin' ? '/admin' : '/dashboard', {
+        replace: true,
+      })
     } catch (error) {
       setApiError(getApiErrorMessage(error, 'Unable to sign in. Please try again.'))
     } finally {

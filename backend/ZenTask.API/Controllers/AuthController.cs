@@ -53,7 +53,8 @@ namespace ZenTask.API.Controllers
             var user = new User
             {
                 FullName = request.FullName.Trim(),
-                Email = email
+                Email = email,
+                Role = UserRoles.User
             };
 
             user.PasswordHash = _passwordHasher.HashPassword(
@@ -119,7 +120,8 @@ namespace ZenTask.API.Controllers
                 {
                     user.Id,
                     user.FullName,
-                    user.Email
+                    user.Email,
+                    user.Role
                 }
             });
         }
@@ -138,6 +140,7 @@ namespace ZenTask.API.Controllers
                 new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
                 new Claim(JwtRegisteredClaimNames.Name, user.FullName),
                 new Claim(JwtRegisteredClaimNames.Email, user.Email),
+                new Claim("role", user.Role),
                 new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
             };
             var signingKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(key));

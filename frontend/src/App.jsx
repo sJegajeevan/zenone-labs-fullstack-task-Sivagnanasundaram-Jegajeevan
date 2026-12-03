@@ -1,12 +1,22 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
-import { hasAuthToken } from './api/apiClient'
+import { getAuthRole, hasAuthToken } from './api/apiClient'
+import AdminDashboardPage from './pages/AdminDashboardPage'
 import DashboardPage from './pages/DashboardPage'
 import LoginPage from './pages/LoginPage'
 import MyTasksPage from './pages/MyTasksPage'
 import RegisterPage from './pages/RegisterPage'
+import UserOverviewPage from './pages/UserOverviewPage'
 
-function ProtectedRoute({ children }) {
-  return hasAuthToken() ? children : <Navigate to="/login" replace />
+function ProtectedRoute({ children, requireAdmin = false }) {
+  if (!hasAuthToken()) {
+    return <Navigate to="/login" replace />
+  }
+
+  if (requireAdmin && getAuthRole() !== 'Admin') {
+    return <Navigate to="/dashboard" replace />
+  }
+
+  return children
 }
 
 function App() {
@@ -28,6 +38,30 @@ function App() {
           element={
             <ProtectedRoute>
               <MyTasksPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/tasks"
+          element={
+            <ProtectedRoute requireAdmin>
+              <MyTasksPage adminView />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute requireAdmin>
+              <AdminDashboardPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/users"
+          element={
+            <ProtectedRoute requireAdmin>
+              <UserOverviewPage />
             </ProtectedRoute>
           }
         />

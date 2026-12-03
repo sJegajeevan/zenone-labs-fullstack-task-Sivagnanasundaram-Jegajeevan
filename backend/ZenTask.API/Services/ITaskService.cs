@@ -4,12 +4,16 @@ namespace ZenTask.API.Services;
 
 public interface ITaskService
 {
-    Task<IReadOnlyList<TaskResponse>> GetAllAsync(
-        int userId,
+    Task<TaskPageResponse> GetPageAsync(
+        int? userId,
+        int pageNumber,
+        int pageSize,
+        string? status,
+        string? searchTerm,
         CancellationToken cancellationToken);
 
     Task<TaskResponse?> GetByIdAsync(
-        int userId,
+        int? userId,
         int id,
         CancellationToken cancellationToken);
 
@@ -19,13 +23,13 @@ public interface ITaskService
         CancellationToken cancellationToken);
 
     Task<TaskResponse?> UpdateAsync(
-        int userId,
+        int? userId,
         int id,
         UpdateTaskRequest request,
         CancellationToken cancellationToken);
 
     Task<bool> DeleteAsync(
-        int userId,
+        int? userId,
         int id,
         CancellationToken cancellationToken);
 }

@@ -48,6 +48,7 @@ function formatDueDate(dueDate) {
 
 export default function TaskCard({
   task,
+  showOwner = false,
   isBusy,
   onDelete,
   onEdit,
@@ -80,6 +81,11 @@ export default function TaskCard({
             </p>
           )}
           <div className="mt-2 flex flex-wrap gap-3">
+            {showOwner && (
+              <span className="text-[10px] text-slate-400">
+                Owner user #{task.userId}
+              </span>
+            )}
             <span className="inline-flex items-center gap-1 text-[10px] text-slate-400">
               <CalendarDays className="size-[13px]" aria-hidden="true" />
               {formatDueDate(task.dueDate)}

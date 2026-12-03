@@ -1,7 +1,21 @@
 import { apiClient } from './apiClient'
 
-export async function getTasks(signal) {
-  const response = await apiClient.get('/tasks', { signal })
+export async function getTasks({
+  pageNumber = 1,
+  pageSize = 10,
+  status,
+  searchTerm,
+  signal,
+} = {}) {
+  const params = { pageNumber, pageSize }
+  if (status) {
+    params.status = status
+  }
+  if (searchTerm?.trim()) {
+    params.searchTerm = searchTerm.trim()
+  }
+
+  const response = await apiClient.get('/tasks', { params, signal })
   return response.data
 }
 

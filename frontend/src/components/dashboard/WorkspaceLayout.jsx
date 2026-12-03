@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { setAuthToken } from '../../api/apiClient'
+import { getAuthRole, setAuthToken } from '../../api/apiClient'
 import DashboardHeader from './DashboardHeader'
 import DashboardSidebar from './DashboardSidebar'
 
@@ -11,6 +11,7 @@ export default function WorkspaceLayout({
   children,
 }) {
   const navigate = useNavigate()
+  const role = getAuthRole()
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
 
   function handleLogout() {
@@ -22,6 +23,7 @@ export default function WorkspaceLayout({
     <div className="min-h-screen bg-slate-50 text-slate-800">
       <DashboardSidebar
         isMobileOpen={isMobileMenuOpen}
+        role={role}
         onCloseMobile={() => setIsMobileMenuOpen(false)}
         onLogout={handleLogout}
       />

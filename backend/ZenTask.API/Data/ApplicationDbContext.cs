@@ -25,6 +25,10 @@ namespace ZenTask.API.Data
                 .HasIndex(u => u.Email)
                 .IsUnique();
 
+            modelBuilder.Entity<User>()
+                .Property(u => u.Role)
+                .HasDefaultValue(UserRoles.User);
+
             // One user can have many tasks
             modelBuilder.Entity<TaskItem>()
                 .HasOne(t => t.User)

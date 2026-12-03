@@ -16,16 +16,23 @@ function formatDueDate(dueDate) {
 }
 
 export default function DashboardPage() {
-  const { tasks, isLoading, loadError, fetchTasks } = useTasks()
+  const {
+    tasks,
+    pagination,
+    statusCounts,
+    isLoading,
+    loadError,
+    fetchTasks,
+  } = useTasks({ pageSize: 100 })
 
   const summary = useMemo(
     () => ({
-      total: tasks.length,
-      todo: tasks.filter((task) => task.status === 'To Do').length,
-      inProgress: tasks.filter((task) => task.status === 'In Progress').length,
-      completed: tasks.filter((task) => task.status === 'Completed').length,
+      total: pagination.totalCount,
+      todo: statusCounts['To Do'] || 0,
+      inProgress: statusCounts['In Progress'] || 0,
+      completed: statusCounts.Completed || 0,
     }),
-    [tasks],
+    [pagination.totalCount, statusCounts],
   )
 
   const recentTasks = useMemo(
@@ -118,7 +125,8 @@ export default function DashboardPage() {
               className="inline-flex min-h-9 items-center gap-1 rounded-lg px-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
               to="/tasks"
             >
-              My Tasks <ArrowRight className="size-4" aria-hidden="true" />
+              My Tasks{' '}
+              <ArrowRight className="size-4" aria-hidden="true" />
             </Link>
           </div>
 
@@ -206,7 +214,8 @@ export default function DashboardPage() {
           className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-lg bg-white px-4 text-xs font-bold text-indigo-700 hover:bg-indigo-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           to="/tasks"
         >
-          Go to My Tasks <ArrowRight className="size-4" aria-hidden="true" />
+          Go to My Tasks{' '}
+          <ArrowRight className="size-4" aria-hidden="true" />
         </Link>
       </section>
     </WorkspaceLayout>
