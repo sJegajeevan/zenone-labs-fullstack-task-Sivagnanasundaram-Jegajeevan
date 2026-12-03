@@ -18,7 +18,7 @@
 | Category | Technologies |
 |---|---|
 | Frontend | React.js, Vite, JavaScript |
-| Styling | Custom CSS |
+| Styling | Tailwind css |
 | Backend | ASP.NET Core Web API (.NET 10), C# |
 | Database | PostgreSQL |
 | Authentication | JWT |
