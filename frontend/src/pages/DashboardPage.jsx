@@ -73,18 +73,20 @@ export default function DashboardPage() {
           </span>
         </div>
 
-        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-          <TaskSummaryCard label="Total Tasks" value={summary.total} variant="total" />
-          <TaskSummaryCard label="To Do" value={summary.todo} variant="todo" />
+        <div className="grid grid-cols-1 min-[400px]:grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4" aria-busy={isLoading}>
+          <TaskSummaryCard label="Total Tasks" value={summary.total} variant="total" isLoading={isLoading} />
+          <TaskSummaryCard label="To Do" value={summary.todo} variant="todo" isLoading={isLoading} />
           <TaskSummaryCard
             label="In Progress"
             value={summary.inProgress}
             variant="inProgress"
+            isLoading={isLoading}
           />
           <TaskSummaryCard
             label="Completed"
             value={summary.completed}
             variant="completed"
+            isLoading={isLoading}
           />
         </div>
       </section>
@@ -131,9 +133,14 @@ export default function DashboardPage() {
           </div>
 
           {isLoading ? (
-            <div className="flex min-h-36 items-center justify-center gap-3 text-xs text-slate-500" role="status">
-              <span className="size-[18px] animate-spin rounded-full border-2 border-indigo-100 border-t-indigo-600" />
-              Loading recent tasks…
+            <div className="grid gap-2" role="status" aria-label="Loading recent tasks">
+              {[0, 1, 2].map((item) => (
+                <div className="flex min-h-11 items-center gap-3 rounded-lg bg-slate-50 px-3 py-3" key={item} aria-hidden="true">
+                  <span className="size-4 animate-pulse rounded bg-indigo-100" />
+                  <span className="h-3 w-3/5 animate-pulse rounded bg-slate-200" />
+                  <span className="ml-auto h-5 w-16 animate-pulse rounded-full bg-white" />
+                </div>
+              ))}
             </div>
           ) : recentTasks.length > 0 ? (
             <ul className="m-0 grid list-none gap-2 p-0">
@@ -175,9 +182,16 @@ export default function DashboardPage() {
           </div>
 
           {isLoading ? (
-            <div className="flex min-h-36 items-center justify-center gap-3 text-xs text-slate-500" role="status">
-              <span className="size-[18px] animate-spin rounded-full border-2 border-indigo-100 border-t-indigo-600" />
-              Loading deadlines…
+            <div className="grid gap-2" role="status" aria-label="Loading upcoming deadlines">
+              {[0, 1, 2].map((item) => (
+                <div className="flex min-h-11 items-start gap-3 rounded-lg bg-slate-50 px-3 py-3" key={item} aria-hidden="true">
+                  <span className="mt-0.5 size-4 animate-pulse rounded bg-indigo-100" />
+                  <span className="grid flex-1 gap-2">
+                    <span className="h-3 w-3/5 animate-pulse rounded bg-slate-200" />
+                    <span className="h-2.5 w-2/5 animate-pulse rounded bg-slate-100" />
+                  </span>
+                </div>
+              ))}
             </div>
           ) : upcomingTasks.length > 0 ? (
             <ul className="m-0 grid list-none gap-2 p-0">

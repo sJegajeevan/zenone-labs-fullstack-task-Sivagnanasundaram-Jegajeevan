@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react'
-import { AlertCircle, CheckCircle2, X } from 'lucide-react'
+import { useCallback, useRef, useState } from 'react'
+import { AlertCircle } from 'lucide-react'
 import {
   createTask,
   deleteTask,
@@ -9,6 +9,7 @@ import { getApiErrorMessage } from '../api/getApiErrorMessage'
 import DeleteConfirmModal from '../components/dashboard/DeleteConfirmModal'
 import TaskFormModal from '../components/dashboard/TaskFormModal'
 import TaskList from '../components/dashboard/TaskList'
+import ToastNotification from '../components/dashboard/ToastNotification'
 import WorkspaceLayout from '../components/dashboard/WorkspaceLayout'
 import useTasks from '../hooks/useTasks'
 
@@ -40,14 +41,21 @@ export default function MyTasksPage({ adminView = false }) {
     searchTerm,
   })
   const [operationError, setOperationError] = useState('')
-  const [successMessage, setSuccessMessage] = useState('')
+  const [toast, setToast] = useState(null)
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [editingTask, setEditingTask] = useState(null)
   const [isSaving, setIsSaving] = useState(false)
   const [taskToDelete, setTaskToDelete] = useState(null)
   const [isDeleting, setIsDeleting] = useState(false)
   const deleteRequestInProgress = useRef(false)
+  const toastSequence = useRef(0)
   const [busyTaskId, setBusyTaskId] = useState(null)
+  const dismissToast = useCallback(() => setToast(null), [])
+
+  function showToast(type, message) {
+    toastSequence.current += 1
+    setToast({ id: toastSequence.current, type, message })
+  }
 
   function handleFilterChange(value) {
     setFilter(value)
@@ -62,14 +70,14 @@ export default function MyTasksPage({ adminView = false }) {
   function openCreateModal() {
     setEditingTask(null)
     setOperationError('')
-    setSuccessMessage('')
+    setToast(null)
     setIsModalOpen(true)
   }
 
   function openEditModal(task) {
     setEditingTask(task)
     setOperationError('')
-    setSuccessMessage('')
+    setToast(null)
     setIsModalOpen(true)
   }
 
@@ -84,15 +92,14 @@ export default function MyTasksPage({ adminView = false }) {
   async function handleSaveTask(taskData) {
     setIsSaving(true)
     setOperationError('')
-    setSuccessMessage('')
 
     try {
       if (editingTask) {
         await updateTask(editingTask.id, taskData)
-        setSuccessMessage('Task updated successfully.')
+        showToast('success', 'Task updated successfully.')
       } else {
         await createTask(taskData)
-        setSuccessMessage('Task created successfully.')
+        showToast('success', 'Task created successfully.')
       }
       setIsModalOpen(false)
       setEditingTask(null)
@@ -102,9 +109,9 @@ export default function MyTasksPage({ adminView = false }) {
         await fetchTasks()
       }
     } catch (error) {
-      setOperationError(
-        getApiErrorMessage(error, 'Could not save this task. Please try again.'),
-      )
+      const message = getApiErrorMessage(error, 'Could not save this task. Please try again.')
+      setOperationError(message)
+      showToast('error', message)
     } finally {
       setIsSaving(false)
     }
@@ -116,7 +123,7 @@ export default function MyTasksPage({ adminView = false }) {
     }
 
     setOperationError('')
-    setSuccessMessage('')
+    setToast(null)
     setTaskToDelete(task)
   }
 
@@ -134,17 +141,16 @@ export default function MyTasksPage({ adminView = false }) {
     deleteRequestInProgress.current = true
     setIsDeleting(true)
     setOperationError('')
-    setSuccessMessage('')
     setBusyTaskId(taskToDelete.id)
     try {
       await deleteTask(taskToDelete.id)
-      setSuccessMessage('Task deleted successfully.')
+      showToast('success', 'Task deleted successfully.')
       setTaskToDelete(null)
       await fetchTasks()
     } catch (error) {
-      setOperationError(
-        getApiErrorMessage(error, 'Could not delete this task. Please try again.'),
-      )
+      const message = getApiErrorMessage(error, 'Could not delete this task. Please try again.')
+      setOperationError(message)
+      showToast('error', message)
     } finally {
       setBusyTaskId(null)
       setIsDeleting(false)
@@ -158,7 +164,7 @@ export default function MyTasksPage({ adminView = false }) {
     }
 
     setOperationError('')
-    setSuccessMessage('')
+    setToast(null)
     setBusyTaskId(task.id)
     try {
       await updateTask(task.id, {
@@ -167,10 +173,11 @@ export default function MyTasksPage({ adminView = false }) {
         status,
         dueDate: task.dueDate,
       })
-      setSuccessMessage('Task status updated successfully.')
+      showToast('success', 'Task status updated successfully.')
       await fetchTasks()
     } catch (error) {
-      setOperationError(
+      showToast(
+        'error',
         getApiErrorMessage(error, 'Could not update the task status. Please try again.'),
       )
     } finally {
@@ -213,24 +220,6 @@ export default function MyTasksPage({ adminView = false }) {
           </button>
         </div>
       )}
-      {successMessage && (
-        <div
-          className="mb-5 flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm leading-5 text-emerald-800"
-          role="status"
-        >
-          <CheckCircle2 className="mt-0.5 size-[18px] shrink-0" aria-hidden="true" />
-          <span className="flex-1">{successMessage}</span>
-          <button
-            className="grid size-7 shrink-0 place-items-center rounded-md text-emerald-700 hover:bg-emerald-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
-            type="button"
-            aria-label="Dismiss success message"
-            onClick={() => setSuccessMessage('')}
-          >
-            <X className="size-4" aria-hidden="true" />
-          </button>
-        </div>
-      )}
-
       <TaskList
         tasks={tasks}
         isAdmin={adminView}
@@ -314,6 +303,14 @@ export default function MyTasksPage({ adminView = false }) {
           isDeleting={isDeleting}
           onClose={closeDeleteModal}
           onConfirm={() => void confirmDeleteTask()}
+        />
+      )}
+      {toast && (
+        <ToastNotification
+          key={toast.id}
+          type={toast.type}
+          message={toast.message}
+          onDismiss={dismissToast}
         />
       )}
     </WorkspaceLayout>

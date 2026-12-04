@@ -23,14 +23,15 @@ function formatDueDate(dueDate) {
   }).format(new Date(dueDate))
 }
 
-function LoadingPanel() {
+function LoadingRows({ count = 3 }) {
   return (
-    <div
-      className="flex min-h-32 items-center justify-center gap-3 text-xs text-slate-500"
-      role="status"
-    >
-      <span className="size-[18px] animate-spin rounded-full border-2 border-indigo-100 border-t-indigo-600" />
-      Loading dashboard summary…
+    <div className="grid gap-4" role="status" aria-label="Loading dashboard data">
+      {Array.from({ length: count }, (_, index) => (
+        <div className="grid gap-2" key={index} aria-hidden="true">
+          <span className="h-3 w-2/5 animate-pulse rounded bg-slate-100" />
+          <span className="h-2.5 w-full animate-pulse rounded-full bg-slate-100" />
+        </div>
+      ))}
     </div>
   )
 }
@@ -66,9 +67,23 @@ export default function AdminDashboardPage() {
 
       <section aria-label="Platform summary">
         {isLoading ? (
-          <LoadingPanel />
+          <div className="grid grid-cols-1 gap-3 min-[400px]:grid-cols-2 sm:gap-4 md:grid-cols-3 xl:grid-cols-5">
+            {[0, 1, 2, 3, 4].map((item) => (
+              <article
+                className="flex min-h-[104px] items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm shadow-slate-900/[0.02] sm:min-h-[111px] sm:px-[18px]"
+                key={item}
+                aria-hidden="true"
+              >
+                <span className="grid flex-1 gap-3">
+                  <span className="h-3 w-3/4 animate-pulse rounded bg-slate-100" />
+                  <span className="h-7 w-14 animate-pulse rounded bg-slate-100" />
+                </span>
+                <span className="size-10 animate-pulse rounded-xl bg-indigo-50" />
+              </article>
+            ))}
+          </div>
         ) : summary ? (
-          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
+          <div className="grid grid-cols-1 gap-3 min-[400px]:grid-cols-2 sm:gap-4 md:grid-cols-3 xl:grid-cols-5">
             <article className="flex min-h-[104px] items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm shadow-slate-900/[0.02] sm:min-h-[111px] sm:px-[18px]">
               <div className="grid gap-2.5">
                 <span className="text-[10px] font-semibold text-slate-500 sm:text-[11px]">
@@ -123,7 +138,7 @@ export default function AdminDashboardPage() {
             </h2>
           </div>
           {isLoading ? (
-            <LoadingPanel />
+            <LoadingRows />
           ) : (
             <div className="grid gap-5" role="list" aria-label="Task status counts">
               {chartStatuses.map((status) => (
@@ -177,7 +192,17 @@ export default function AdminDashboardPage() {
             />
           </div>
           {isLoading ? (
-            <LoadingPanel />
+            <div className="grid gap-2" role="status" aria-label="Loading recent tasks">
+              {[0, 1, 2].map((item) => (
+                <div className="flex min-h-[54px] items-center gap-3 rounded-lg bg-slate-50 px-3 py-3" key={item} aria-hidden="true">
+                  <span className="size-4 animate-pulse rounded bg-indigo-100" />
+                  <span className="grid flex-1 gap-2">
+                    <span className="h-3 w-3/5 animate-pulse rounded bg-slate-200" />
+                    <span className="h-2.5 w-2/5 animate-pulse rounded bg-slate-100" />
+                  </span>
+                </div>
+              ))}
+            </div>
           ) : summary?.recentTasks.length ? (
             <ul className="m-0 grid list-none gap-2 p-0">
               {summary.recentTasks.map((task) => (

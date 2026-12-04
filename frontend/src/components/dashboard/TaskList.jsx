@@ -21,6 +21,7 @@ export default function TaskList({
   onStatusChange,
 }) {
   const filters = ['All', 'To Do', 'In Progress', 'Completed']
+  const hasSearchTerm = Boolean(searchTerm.trim())
 
   return (
     <section className="mt-9 scroll-mt-6 sm:mt-11" id="my-tasks" aria-labelledby="task-list-title">
@@ -78,9 +79,22 @@ export default function TaskList({
       </div>
 
       {isLoading ? (
-        <div className="flex min-h-[190px] items-center justify-center gap-3 text-xs text-slate-500" role="status" aria-live="polite">
-          <span className="size-[18px] animate-spin rounded-full border-2 border-indigo-100 border-t-indigo-600" />
-          <span>Loading your tasks…</span>
+        <div className="grid gap-2.5" role="status" aria-label="Loading tasks">
+          {[0, 1, 2].map((item) => (
+            <div
+              className="flex min-h-[90px] items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm shadow-slate-900/[0.02] sm:px-[18px]"
+              key={item}
+              aria-hidden="true"
+            >
+              <span className="size-[31px] shrink-0 animate-pulse rounded-lg bg-indigo-50" />
+              <span className="grid min-w-0 flex-1 gap-2">
+                <span className="h-3.5 w-2/5 animate-pulse rounded bg-slate-100" />
+                <span className="h-3 w-3/4 animate-pulse rounded bg-slate-100" />
+                <span className="h-2.5 w-1/4 animate-pulse rounded bg-slate-100" />
+              </span>
+              <span className="hidden h-8 w-24 animate-pulse rounded-lg bg-slate-100 sm:block" />
+            </div>
+          ))}
         </div>
       ) : tasks.length > 0 ? (
         <div className="grid gap-2.5">
@@ -119,20 +133,20 @@ export default function TaskList({
             <ClipboardList aria-hidden="true" />
           </span>
           <h3 className="m-0 text-sm font-semibold text-slate-800">
-            {searchTerm
+            {hasSearchTerm
               ? 'No matching tasks'
               : filter === 'All'
                 ? 'No tasks yet'
                 : `No ${filter.toLowerCase()} tasks`}
           </h3>
           <p className="mb-0 mt-2 max-w-sm text-[11px] leading-5 text-slate-500">
-            {searchTerm
+            {hasSearchTerm
               ? 'Try another title or adjust your status filter.'
               : filter === 'All'
                 ? 'Add your first task and start making progress.'
                 : 'There are no tasks in this status right now.'}
           </p>
-          {searchTerm ? (
+          {hasSearchTerm ? (
             <button
               className="mt-1 rounded px-2 py-1 text-[11px] font-bold text-indigo-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
               type="button"

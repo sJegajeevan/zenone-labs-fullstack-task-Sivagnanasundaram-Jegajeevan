@@ -40,6 +40,7 @@ export default function UserOverviewPage() {
       <section
         className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm shadow-slate-900/[0.02] sm:p-5"
         aria-labelledby="normal-users-title"
+        aria-busy={isLoading}
       >
         <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
@@ -76,7 +77,50 @@ export default function UserOverviewPage() {
           </label>
         </div>
 
-        <div className="overflow-x-auto">
+        <div className="mb-4 grid gap-2 sm:hidden" aria-live="polite">
+          {isLoading ? (
+            <div className="grid gap-2" role="status" aria-label="Loading users">
+              {[0, 1, 2].map((item) => (
+                <div className="grid gap-2 rounded-lg border border-slate-100 p-3" key={item} aria-hidden="true">
+                  <span className="h-3 w-2/5 animate-pulse rounded bg-slate-100" />
+                  <span className="h-3 w-3/4 animate-pulse rounded bg-slate-100" />
+                  <span className="h-3 w-1/4 animate-pulse rounded bg-slate-100" />
+                </div>
+              ))}
+            </div>
+          ) : users.length ? (
+            users.map((user) => (
+              <article className="grid gap-2 rounded-lg border border-slate-100 bg-white p-3" key={user.email}>
+                <h3 className="m-0 break-words text-sm font-semibold text-slate-700">
+                  {user.fullName}
+                </h3>
+                <p className="m-0 break-all text-xs text-slate-500">{user.email}</p>
+                <p className="m-0 text-xs text-slate-500">
+                  Total tasks: <strong className="text-slate-700">{user.totalTasks}</strong>
+                </p>
+              </article>
+            ))
+          ) : (
+            <div className="rounded-lg bg-slate-50 px-4 py-8 text-center">
+              <p className="m-0 text-xs leading-5 text-slate-500">
+                {searchTerm.trim()
+                  ? 'No users match that name or email. Try a different search.'
+                  : 'No normal users are registered yet.'}
+              </p>
+              {searchTerm.trim() && (
+                <button
+                  className="mt-2 rounded px-2 py-1 text-xs font-semibold text-indigo-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+                  type="button"
+                  onClick={() => handleSearchChange('')}
+                >
+                  Clear search
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+
+        <div className="hidden overflow-x-auto sm:block">
           <table className="w-full min-w-[600px] border-collapse text-left">
             <thead>
               <tr className="border-y border-slate-100 bg-slate-50 text-[10px] font-bold uppercase tracking-wide text-slate-500">
@@ -93,15 +137,13 @@ export default function UserOverviewPage() {
             </thead>
             <tbody className="divide-y divide-slate-100">
               {isLoading ? (
-                <tr>
-                  <td
-                    className="px-4 py-8 text-center text-xs text-slate-500"
-                    colSpan={3}
-                    role="status"
-                  >
-                    Loading users…
-                  </td>
-                </tr>
+                Array.from({ length: 4 }, (_, index) => (
+                  <tr key={index} aria-hidden="true">
+                    <td className="px-4 py-4"><span className="block h-3 w-2/3 animate-pulse rounded bg-slate-100" /></td>
+                    <td className="px-4 py-4"><span className="block h-3 w-4/5 animate-pulse rounded bg-slate-100" /></td>
+                    <td className="px-4 py-4"><span className="ml-auto block h-3 w-8 animate-pulse rounded bg-slate-100" /></td>
+                  </tr>
+                ))
               ) : users.length ? (
                 users.map((user) => (
                   <tr
@@ -121,9 +163,22 @@ export default function UserOverviewPage() {
                     className="px-4 py-10 text-center text-xs text-slate-500"
                     colSpan={3}
                   >
-                    {searchTerm.trim()
-                      ? 'No normal users match your search.'
-                      : 'No normal users are registered.'}
+                    <div className="grid justify-items-center gap-2">
+                      <span>
+                        {searchTerm.trim()
+                          ? 'No users match that name or email. Try a different search.'
+                          : 'No normal users are registered yet.'}
+                      </span>
+                      {searchTerm.trim() && (
+                        <button
+                          className="rounded px-2 py-1 font-semibold text-indigo-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+                          type="button"
+                          onClick={() => handleSearchChange('')}
+                        >
+                          Clear search
+                        </button>
+                      )}
+                    </div>
                   </td>
                 </tr>
               )}
