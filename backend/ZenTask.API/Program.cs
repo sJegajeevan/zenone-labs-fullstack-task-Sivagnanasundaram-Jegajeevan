@@ -25,14 +25,12 @@ var jwtIssuer = builder.Configuration["Jwt:Issuer"]
     ?? throw new InvalidOperationException("JWT issuer is not configured.");
 var jwtAudience = builder.Configuration["Jwt:Audience"]
     ?? throw new InvalidOperationException("JWT audience is not configured.");
-var corsOrigins = builder.Configuration
-    .GetSection("Cors:AllowedOrigins")
-    .Get<string[]>();
+var frontendOrigin = builder.Configuration["Frontend:Origin"];
 
-if (corsOrigins is null || corsOrigins.Length == 0)
+if (string.IsNullOrWhiteSpace(frontendOrigin))
 {
     throw new InvalidOperationException(
-        "At least one CORS origin must be configured in Cors:AllowedOrigins.");
+        "Frontend origin is not configured. Set Frontend:Origin or the Frontend__Origin environment variable.");
 }
 
 // PostgreSQL Database Connection
@@ -51,7 +49,7 @@ builder.Services.AddCors(options =>
     options.AddPolicy("Frontend", policy =>
     {
         policy
-            .WithOrigins(corsOrigins)
+            .WithOrigins(frontendOrigin)
             .AllowAnyHeader()
             .AllowAnyMethod();
     });
