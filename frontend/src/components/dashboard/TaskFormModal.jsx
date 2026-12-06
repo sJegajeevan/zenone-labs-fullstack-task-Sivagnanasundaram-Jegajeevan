@@ -3,6 +3,14 @@ import { CalendarDays, ChevronDown, FileText, ListChecks, X } from 'lucide-react
 
 const taskStatuses = ['To Do', 'In Progress', 'Completed']
 
+function getTodayDate() {
+  const today = new Date()
+  const year = today.getFullYear()
+  const month = String(today.getMonth() + 1).padStart(2, '0')
+  const day = String(today.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
+}
+
 function isValidDate(value) {
   if (!value) {
     return true
@@ -41,6 +49,10 @@ export default function TaskFormModal({
     }
     if (!isValidDate(dueDate)) {
       setValidationError('Enter a valid due date.')
+      return
+    }
+    if (dueDate && dueDate < getTodayDate()) {
+      setValidationError('Due date cannot be earlier than today.')
       return
     }
 
@@ -164,9 +176,13 @@ export default function TaskFormModal({
                   id="task-due-date"
                   name="dueDate"
                   type="date"
+                  min={getTodayDate()}
                   value={dueDate}
                   onChange={(event) => setDueDate(event.target.value)}
-                  aria-invalid={Boolean(validationError && !isValidDate(dueDate))}
+                  aria-invalid={Boolean(
+                    validationError &&
+                    (!isValidDate(dueDate) || (dueDate && dueDate < getTodayDate())),
+                  )}
                 />
               </div>
             </div>
