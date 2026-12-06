@@ -96,7 +96,8 @@ jobs:
             --resource-group ZenTask-RG \
             --query location \
             --output tsv)"
-          if [ "${app_location,,}" != "southeastasia" ]; then
+          normalized_location="$(printf '%s' "$app_location" | tr '[:upper:]' '[:lower:]' | tr -d '[:space:]')"
+          if [ "$normalized_location" != "southeastasia" ]; then
             echo "::error::Expected zentask-backend in Southeast Asia; found '$app_location'."
             exit 1
           fi
