@@ -189,9 +189,12 @@ data.
 
 ## Live Application
 
-- **Frontend:** To be updated after deployment.
-- **Backend:** To be updated after deployment.
-- **GitHub:** [View Repository](https://github.com/sJegajeevan/zenone-labs-fullstack-task-Sivagnanasundaram-Jegajeevan)
+
+Frontend: https://zenone-labs-fullstack-task-sivagnan.vercel.app
+
+Backend: https://zentask-backend.mangodune-ded40145.southeastasia.azurecontainerapps.io
+
+GitHub: https://github.com/sJegajeevan/zenone-labs-fullstack-task-Sivagnanasundaram-Jegajeevan
 
 ## Author
 
