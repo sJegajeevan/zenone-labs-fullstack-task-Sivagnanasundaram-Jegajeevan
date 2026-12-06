@@ -196,6 +196,29 @@ Backend: https://zentask-backend.mangodune-ded40145.southeastasia.azurecontainer
 
 GitHub: https://github.com/sJegajeevan/zenone-labs-fullstack-task-Sivagnanasundaram-Jegajeevan
 
+
+
+
+## Testing
+
+Backend unit tests: xUnit
+
+Backend test command: dotnet test
+
+Frontend unit tests: Vitest + React Testing Library
+
+Frontend test command: npm test
+
+Frontend build command: npm run build
+
+Current results: Backend 13 passed; Frontend 7 passed.
+
+Test Project Structure
+
+backend/ZenTask.API.Tests/
+
+frontend/src/test/
+
 ## Author
 
 **Sivagnanasundaram Jegajeevan**
