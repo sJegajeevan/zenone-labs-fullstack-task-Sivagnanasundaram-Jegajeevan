@@ -1,0 +1,121 @@
+name: Publish and deploy ZenTask backend
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "Dockerfile"
+      - ".dockerignore"
+      - "backend/ZenTask.API/**"
+      - ".github/workflows/deploy-aca.yml"
+  workflow_dispatch:
+    inputs:
+      confirm_public:
+        description: "Confirm the GHCR package is Public and approve deployment to the existing Container App."
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  IMAGE: ghcr.io/sjegajeevan/zentask-backend
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      image_public: ${{ steps.public_check.outputs.is_public }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Sign in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and publish backend image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          push: true
+          tags: ${{ env.IMAGE }}:${{ github.sha }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+
+      - name: Verify the image is publicly pullable
+        id: public_check
+        shell: bash
+        env:
+          IMAGE_REF: ${{ env.IMAGE }}:${{ github.sha }}
+        run: |
+          docker logout ghcr.io
+          if docker pull "$IMAGE_REF" >"$RUNNER_TEMP/anonymous-pull.log" 2>&1; then
+            echo "is_public=true" >> "$GITHUB_OUTPUT"
+            echo "The image can be pulled anonymously."
+          elif grep -Eiq 'unauthorized|authentication required|denied|pull access denied' "$RUNNER_TEMP/anonymous-pull.log"; then
+            echo "is_public=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Image published, but GHCR does not allow anonymous pulls yet. Set the package visibility to Public, then manually run this workflow and confirm the deployment."
+          else
+            cat "$RUNNER_TEMP/anonymous-pull.log"
+            exit 1
+          fi
+
+  deploy:
+    needs: publish
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.confirm_public == true && needs.publish.outputs.image_public == 'true' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Sign in to Azure with OIDC
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Ensure Container Apps CLI extension
+        run: az extension add --name containerapp --upgrade
+
+      - name: Verify the existing app target
+        shell: bash
+        run: |
+          app_location="$(az containerapp show \
+            --name zentask-backend \
+            --resource-group ZenTask-RG \
+            --query location \
+            --output tsv)"
+          if [ "${app_location,,}" != "southeastasia" ]; then
+            echo "::error::Expected zentask-backend in Southeast Asia; found '$app_location'."
+            exit 1
+          fi
+
+          target_port="$(az containerapp show \
+            --name zentask-backend \
+            --resource-group ZenTask-RG \
+            --query properties.configuration.ingress.targetPort \
+            --output tsv)"
+          if [ "$target_port" != "8080" ]; then
+            echo "::error::Expected zentask-backend ingress target port 8080; found '$target_port'."
+            exit 1
+          fi
+
+      - name: Update only the existing app image
+        env:
+          IMAGE_REF: ${{ env.IMAGE }}:${{ github.sha }}
+        run: |
+          az containerapp update \
+            --name zentask-backend \
+            --resource-group ZenTask-RG \
+            --image "$IMAGE_REF"
