@@ -181,6 +181,12 @@ Backend: https://zentask-backend.mangodune-ded40145.southeastasia.azurecontainer
 
 GitHub: https://github.com/sJegajeevan/zenone-labs-fullstack-task-Sivagnanasundaram-Jegajeevan
 
+## Frontend: Vercel
+
+## Backend: Azure Container Apps
+
+## Database: Neon PostgreSQL
+
 
 
 
