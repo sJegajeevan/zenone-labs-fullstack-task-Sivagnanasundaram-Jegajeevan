@@ -82,21 +82,6 @@ existing accounts and tasks.
    changes affect newly issued tokens; existing tokens remain valid until they
    expire.
 
-### RBAC verification
-
-1. Register two ordinary accounts, User A and User B, and sign in to each in
-   separate browser sessions. Both should see Dashboard and My Tasks, but not
-   the Admin section.
-2. Create a task as User A. Verify User A can view, update, and delete it.
-   Verify User B receives `404 Not Found` when requesting or modifying that
-   task by ID, and the task does not appear in User B's list.
-3. Promote one account using the controlled database procedure above and sign
-   in again. Its navigation should now include **Admin · All Tasks**. It should
-   see tasks from both users, including their owner user IDs, and be able to
-   update or delete either user's task.
-4. Call the task API directly with a User token to confirm that UI restrictions
-   are not the only authorization boundary. The backend scopes User queries to
-   their own account and rejects unsupported roles.
 
 ### 3. Frontend Setup
 
@@ -108,7 +93,7 @@ npm run dev
 
 Frontend: `http://localhost:5173`
 
-## Project Structure
+## 4. Project Structure
 
 ```text
 ZenTask/
@@ -164,7 +149,7 @@ ZenTask/
 └── README.md
 ```
 
-## API Documentation
+## 5.API Documentation
 
 **Base URL:** `http://localhost:5188`
 
@@ -187,7 +172,7 @@ data.
 
 
 
-## Live Application
+## 6. Live Application
 
 
 Frontend: https://zenone-labs-fullstack-task-sivagnan.vercel.app
@@ -199,7 +184,7 @@ GitHub: https://github.com/sJegajeevan/zenone-labs-fullstack-task-Sivagnanasunda
 
 
 
-## Testing
+## 7. Testing
 
 Backend unit tests: xUnit
 
